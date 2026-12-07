@@ -1,0 +1,16 @@
+project:
+  type: website
+  output-dir: _site
+
+execute:
+  freeze: auto   # CI reuses your locally rendered results; it won't re-run GEE code
+
+website:
+  title: "Lithium Ponds of the Salar de Atacama"
+  repo-url: https://github.com/etlflow/atacama-lithium-ponds
+  repo-actions: [source]
+
+format:
+  html:
+    theme: cosmo
+    toc: true

@@ -1,0 +1,4 @@
+year,polygons,footprint_gee_km2,footprint_raster_km2,mapped_pond_inside_km2,mapped_pond_outside_km2,share_of_footprint_mapped_pond
+2019,26,58.956,58.774,45.116,58.244,0.768
+2022,27,59.011,58.828,47.698,14.477,0.811
+2024,27,59.797,59.606,46.61,15.769,0.782

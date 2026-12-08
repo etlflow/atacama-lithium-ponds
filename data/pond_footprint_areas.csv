@@ -1,0 +1,4 @@
+year,footprint_km2,source
+2019,58.956216686303065,digitized outer dike of each pond grid on the 2019 Sentinel-2 composite (GEE Section 20)
+2022,59.010526339989624,digitized outer dike of each pond grid on the 2022 Sentinel-2 composite (GEE Section 20)
+2024,59.7971864829963,digitized outer dike of each pond grid on the 2024 Sentinel-2 composite (GEE Section 20)

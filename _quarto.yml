@@ -1,16 +1,24 @@
 project:
   type: website
   output-dir: _site
-
-execute:
-  freeze: auto   # CI reuses your locally rendered results; it won't re-run GEE code
+  resources:
+    - figures/
+    - data/derived/
 
 website:
   title: "Lithium Ponds of the Salar de Atacama"
   repo-url: https://github.com/etlflow/atacama-lithium-ponds
   repo-actions: [source]
+  page-footer:
+    center: "GIST 501b Mini Project · Code and data: [github.com/etlflow/atacama-lithium-ponds](https://github.com/etlflow/atacama-lithium-ponds)"
 
 format:
   html:
     theme: cosmo
+    css: styles.css
     toc: true
+    toc-location: left
+    toc-depth: 2
+    lightbox: true
+    fig-align: center
+    page-layout: article

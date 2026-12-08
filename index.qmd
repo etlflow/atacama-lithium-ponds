@@ -1,13 +1,142 @@
 ---
-title: "Lithium Ponds of the Salar de Atacama, 2019–2024"
+title: "Did Lithium Ponds Follow the Price? Mapping Evaporation-Pond Expansion in the Salar de Atacama, 2019–2024"
+subtitle: "Sentinel-2 vs AlphaEarth embeddings · spatial block validation · stratified area estimates with 95% confidence intervals"
+author: "Ralph · GIST 501b Mini Project"
+date: "December 2026"
+bibliography: references.bib
+csl: https://www.zotero.org/styles/apa
+link-citations: true
 ---
 
+::: {.keynum}
+<div><b>59.0 → 59.8 km²</b><span>digitized pond footprint, 2019 → 2024 (+1.4%); stratified estimates 54–63 km²</span></div>
+<div><b>0.88–0.95</b><span>AlphaEarth overall accuracy vs 0.74–0.86 spectral (block CV)</span></div>
+<div><b>Inconclusive</b><span>H1 vs H2: Δ growth −2.1 km²/yr, 95% CI −19.8 to +15.6</span></div>
+<div><b>−40% → ≈ 0</b><span>pixel counting vs corrected estimate, 2019 → 2024</span></div>
+:::
+
 ## Abstract
-Placeholder.
+
+::: {.abstract}
+The Salar de Atacama in northern Chile is one of the world's largest sources of lithium, produced by pumping brine into solar evaporation ponds. Between 2019 and 2024 the lithium carbonate price rose from about US\$12,000 to US\$68,000 per tonne and fell back to US\$14,000. This project asks whether evaporation-pond area responded to that price cycle, what land cover new ponds replaced, and whether a pretrained foundation model maps the salar better than conventional spectral features. Annual Sentinel-2 median composites (six bands plus NDVI, NDWI and MNDWI) and Google's AlphaEarth satellite embeddings (64 dimensions) were classified into six classes with Random Forest for 2019, 2022 and 2024, using the same training points for both models. Accuracy was assessed with spatial block cross-validation (5 km blocks). AlphaEarth outperformed the spectral model in every year (overall accuracy 0.88–0.95 vs 0.74–0.86), mainly by separating ponds from lagoons and industrial ground. Pond area was then estimated from the AlphaEarth maps with a stratified reference sample of 390 blind-labeled points (Olofsson et al., 2014). Pond area stayed roughly constant: 62.6 km² (95% CI 29.2–96.0) in 2019, 60.2 km² (44.4–76.1) in 2022 and 54.4 km² (46.6–62.2) in 2024, and pond footprints digitized on each year's composite (59.0, 59.0 and 59.8 km²) fell inside every interval. Counting mapped pixels alone would have reported a 40% decline after 2019, an artifact of false ponds on the 2019 map. The pre-registered test of a fast price response (H1) against a construction lag (H2) was inconclusive: the difference in annual growth between the two periods was −2.1 km²/yr (95% CI −19.8 to +15.6), while the footprints showed growth rising slightly, from 0.02 to 0.39 km²/yr. Most apparent change inside the pond clusters reflects the operating cycle of filling, draining and harvesting rather than new construction, which added only about 0.5 km² of ponds on undisturbed salt crust per period. Output appears to have changed through pumping and processing, not new ponds.
+:::
 
 ## Introduction
+
+![Study area. The analysis box (55 × 60 km) was drawn from the hydrogeological extent of the salar — halite nucleus and marginal zone [@herrera2024] — not from the location of the ponds, so that pond expansion anywhere on the salar could be detected.](figures/fig_study_area.png){#fig-study width=85%}
+
+**Why it matters.** Lithium is a battery metal whose price swung more than five-fold between 2019 and 2022 and then collapsed [@usgs2024; @usgs2025]. Brine operations at the Salar de Atacama concentrate lithium by solar evaporation in lined ponds, so pond area is a visible, physical measure of production capacity [@xiang2025]. Whether capacity responds quickly to price, or follows multi-year planning and permitting, matters for supply forecasts and for the water-stressed ecosystems around the salar.
+
+**Questions.**
+
+1. How did evaporation-pond area change between 2019, 2022 and 2024, with honest uncertainty?
+2. What land cover did new ponds replace?
+3. Does a foundation model (AlphaEarth) classify the salar better than hand-built spectral features?
+
+**Hypotheses (fixed before results).** Annualized growth: G₁ = (A₂₀₂₂ − A₂₀₁₉)/3 and G₂ = (A₂₀₂₄ − A₂₀₂₂)/2, with Δ = G₂ − G₁.
+
+- **H1 — price response:** operators defer pond construction when prices fall, so growth slows after the 2023 crash (Δ < 0).
+- **H2 — construction lag:** ponds follow decisions made 3–5 years earlier, so growth is decoupled from the current price (Δ not below 0).
+- **Decision rule:** 95% CI of Δ entirely below 0 → consistent with H1; including 0 or above → consistent with H2; CI wider than |G₁| → inconclusive.
+
 ## Methods
+
+![Workflow. Both classifiers use the same training points and the same spatial blocks; the better model under block cross-validation is used for area estimation.](figures/fig_workflow.png){#fig-workflow}
+
+| Dataset | Sensor / source | Resolution | Dates | Use |
+|---|---|---|---|---|
+| Sentinel-2 L2A surface reflectance (harmonized) | MSI, Copernicus [@drusch2012] | 10–20 m | 2019, 2022, 2024 (annual) | Spectral predictors (B2, B3, B4, B8, B11, B12, NDVI, NDWI, MNDWI) |
+| Cloud Score+ | Google [@pasquarella2023] | 10 m | matched to Sentinel-2 | Cloud masking (cs ≥ 0.6) |
+| Satellite Embedding V1 | AlphaEarth Foundations [@brown2025] | 10 m, 64 bands | 2019, 2022, 2024 (annual) | Embedding predictors |
+| SRTM 1 arc-second DEM | NASA [@farr2007] | 30 m | 2000 | Slope mask (≥ 8°) |
+| Lithium carbonate price | USGS Mineral Commodity Summaries [@usgs2024; @usgs2025] | annual | 2019–2024 | Context only |
+
+All processing in Google Earth Engine [@gorelick2017]; projection WGS 84 / UTM zone 19S (EPSG:32719).
+
+- **Classes:** evaporation pond (any brine stage, including drained ponds inside the pond grid), industrial/processing (plants, yards, roads, salt stockpiles), halite nucleus, marginal salar, lagoon, alluvium/rock.
+- **Composites:** annual medians, which match the annual embeddings and smooth the colour cycle of ponds as brine concentrates.
+- **Training data:** points labeled by eye on each year's imagery (stable classes shared across years, ponds and industrial labeled per year), capped at 60 per class per year.
+- **Classifier:** Random Forest, 100 trees [@breiman2001], trained separately on spectral features and on embeddings.
+- **Validation:** spatial block cross-validation — 5 km blocks randomly assigned to 5 folds, so that nearby, correlated pixels never sit on both sides of a train/test split [@roberts2017].
+- **Area estimation:** on the AlphaEarth map, strata = mapped pond, non-pond within 300 m of a pond, and everything else; 50/50/30 random points per year, labeled blind (map class hidden) on that year's Sentinel-2 composite; areas and 95% CIs with the stratified estimator of @olofsson2014.
+- **Digitized footprint (cross-check):** the outer dike of each pond grid drawn by hand as polygons on each year's Sentinel-2 composite (true colour and SWIR false colour), including internal dikes and drained or dry ponds and excluding plants, stockpiles and lined process ponds; area from the polygons in Earth Engine. Footprints are a census of the pond grids with no sampling error, but they include dikes and carry unquantified digitizing error, so they test the stratified estimates rather than replace them.
+- **Change:** post-classification from→to matrices between the AlphaEarth maps.
+
 ## Results
+
+### Classification accuracy
+
+![Spatial block cross-validation. AlphaEarth beats the spectral model in every year; the biggest gains are for industrial, alluvium and lagoon.](figures/fig_accuracy_comparison.png){#fig-accuracy}
+
+| Year | Spectral OA | Spectral κ | AlphaEarth OA | AlphaEarth κ | Points |
+|---|---|---|---|---|---|
+| 2019 | 0.74 | 0.68 | **0.88** | **0.85** | 353 |
+| 2022 | 0.78 | 0.73 | **0.93** | **0.91** | 351 |
+| 2024 | 0.86 | 0.83 | **0.95** | **0.94** | 351 |
+
+The spectral model's main failure was calling lagoons ponds (in 2022, 24 of 59 lagoon points), which would inflate pond area; AlphaEarth reduced this to 9 of 59. Full confusion matrices: [`data/accuracy_block_cv_confusion.csv`](https://github.com/etlflow/atacama-lithium-ponds/blob/main/data/accuracy_block_cv_confusion.csv).
+
+### Land cover maps
+
+![AlphaEarth Random Forest maps for the three years.](figures/fig_classmaps_alphaearth.png){#fig-maps}
+
+### Pond area and the price cycle
+
+![Lithium price (top) and evaporation-pond area (bottom). Teal: stratified estimates with 95% CI; red: hand-digitized pond footprints; grey: raw pixel counts from the map.](figures/fig_price_vs_area.png){#fig-area width=80%}
+
+| Year | Map pixel count (km²) | Stratified estimate (km²) | 95% CI | Digitized footprint (km²) | User's acc. (pond) | Producer's acc. (pond) |
+|---|---|---|---|---|---|---|
+| 2019 | 113.3 | **62.6** | 29.2 – 96.0 | 59.0 | 0.42 | 0.76 |
+| 2022 | 68.1 | **60.2** | 44.4 – 76.1 | 59.0 | 0.74 | 0.84 |
+| 2024 | 68.4 | **54.4** | 46.6 – 62.2 | 59.8 | 0.80 | 1.00 |
+
+| Growth (km²/yr) | Estimate | 95% CI |
+|---|---|---|
+| G₁ (2019 → 2022) | −0.8 | −13.1 to +11.5 |
+| G₂ (2022 → 2024) | −2.9 | −11.7 to +5.9 |
+| Δ = G₂ − G₁ | −2.1 | −19.8 to +15.6 |
+
+**Decision rule outcome: inconclusive.** The CI of Δ (35.4 km²/yr wide) is far wider than |G₁| (0.8 km²/yr).
+
+**Footprint cross-check.** The digitized footprints fall inside the 95% CI in all three years. They give G₁ = +0.02 and G₂ = +0.39 km²/yr (Δ = +0.38 km²/yr): no slowdown after the price crash, the direction H2 predicts, but a total expansion of only 0.8 km² (1.4%) in five years, and with no confidence interval of its own.
+
+![Digitized pond footprints (black) over the AlphaEarth pond class. Teal: mapped pond inside the footprint; orange: mapped pond outside it (mostly commission error). Red: footprint added between 2019 and 2024 (0.83 km²). Most of the 2019 commission lies on the eastern salar margin, outside this window.](figures/fig_footprint_vs_map.png){#fig-footprint}
+
+The footprints also explain the 2019 map error: 58.2 km² of pixels mapped as pond in 2019 fall outside the 2019 footprint, against 14.5 km² in 2022 and 15.8 km² in 2024. Inside the footprints, 77–81% of pixels are mapped as pond; the rest are dikes and drained cells that the classifier calls industrial or marginal salar.
+
+### What did new ponds replace?
+
+![Pond gain and loss inside the pond clusters (AlphaEarth maps, unadjusted).](figures/fig_pond_change.png){#fig-change}
+
+![Land cover mapped as converting to pond, within 1 km of existing ponds.](figures/fig_pond_replaced.png){#fig-replaced width=75%}
+
+Between 2022 and 2024 the maps show 8.6 km² of pond gain and 7.0 km² of loss inside the clusters, nearly cancelling. Conversion from undisturbed halite crust — genuine new construction — was only about 0.5–0.6 km² per period. The largest flows (industrial, marginal and lagoon → pond) sit inside the existing pond grid. Full matrices: [`data/derived/`](https://github.com/etlflow/atacama-lithium-ponds/tree/main/data/derived).
+
 ## Discussion
+
+**Pond area did not follow the price.** Through a five-fold price spike and collapse, the digitized pond footprint grew by 0.8 km² (59.0 to 59.8 km²), the stratified estimates stayed within about 54–63 km², and only a fraction of a square kilometre of new ponds appeared on untouched salt crust in each period. This fits a mature operation in which output rises through pumping rates, processing yield and the mix of potash and lithium rather than through new ponds. It also means pond area alone is a weak, slow proxy for supply response at this site.
+
+**Uncertainty changed the answer.** Counting pixels on the maps suggests ponds shrank by 40% after 2019. The reference sample shows why: only 42% of pixels mapped as pond in 2019 were really ponds, with false ponds on the wet eastern margin. The stratified estimate removes that bias, and the same logic exposes that most map-to-map "change" inside the clusters is the pond operating cycle — a pond being filled, concentrated, drained and harvested can switch between pond, lagoon-like, industrial and marginal appearances without any land being converted.
+
+**Why the test is inconclusive.** The footprints agree with the stratified estimates and lean towards H2 (slightly faster growth after the crash), but the formal test was fixed on the stratified estimates, and the 2019 estimate carries most of their uncertainty: the "near pond" stratum covered 752 km² that year, and a single pond found among its 50 points stands for about 15 km². A larger 2019 sample in that stratum would narrow the interval, and the footprint shows the true value is probably near 59 km²; with two intervals at one site, this remains a case study, not a statistical test of price response.
+
+**Foundation model vs spectral features.** Because both models saw the same points and the same spatial blocks, the comparison is fair. AlphaEarth's advantage is consistent with its embeddings summarizing a whole year of observations from several sensors, which separates ponds from lagoons and industrial ground better than a single median reflectance.
+
+**Limitations.** Pond area is not production; the footprints were digitized once by one person, so their error is unknown, and they include dikes, which the pixel-based estimates partly exclude; annual composites blur when within a year a pond was built; post-classification change compounds the errors of two maps; the drained-pond definition makes labeling some pixels ambiguous; and the price series is a U.S. annual average used only for context.
+
 ## Conclusion
+
+From 2019 to 2024 evaporation-pond area at the Salar de Atacama stayed roughly flat — a digitized footprint of 59.0 km² in 2019 and 59.8 km² in 2024, with stratified estimates of 54–63 km² — despite the lithium price boom and crash. The pre-registered test cannot distinguish a fast price response from a construction lag; the footprints lean towards H2 (no slowdown after the crash), but the growth they show is under 1 km². AlphaEarth embeddings mapped the salar more accurately than spectral features under spatial validation. The main lesson is methodological: raw map counts would have reported a large decline that never happened, while blind reference sampling and stratified estimation gave an honest answer with its uncertainty.
+
 ## References
+
+::: {#refs}
+:::
+
+## Data, code and AI use {.unnumbered}
+
+Code (Earth Engine script and Python analysis), reference labels, stratum counts and derived tables are in the [project repository](https://github.com/etlflow/atacama-lithium-ponds).
+
+::: {.ai-note}
+**AI use statement.** Portions of the code and the text on this page were drafted with help from Claude (Anthropic), an AI assistant, and were reviewed, edited and run by the author. The research question, study design decisions, all training labels and all 390 reference (accuracy) labels are the author's own.
+:::

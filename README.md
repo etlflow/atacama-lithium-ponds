@@ -49,7 +49,7 @@ index.qmd, _quarto.yml, styles.css, references.bib   Quarto site
 
 - Sentinel-2 L2A surface reflectance (Copernicus), `COPERNICUS/S2_SR_HARMONIZED`
 - Cloud Score+ (Google), `GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED`
-- Google Satellite Embedding V1 (AlphaEarth Foundations), `GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL` — "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind."
+- Google Satellite Embedding V1 (AlphaEarth Foundations), `GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`: "The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind."
 - SRTM 1 arc-second DEM, `USGS/SRTMGL1_003`
 - USGS Mineral Commodity Summaries 2024 and 2025 (lithium carbonate price)
 

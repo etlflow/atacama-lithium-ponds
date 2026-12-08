@@ -1,0 +1,65 @@
+/* Poster-style layout: large figures, compact text */
+
+body {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h2 {
+  border-bottom: 3px solid #1f6f73;
+  padding-bottom: 0.25rem;
+  margin-top: 2.5rem;
+}
+
+.figure img,
+.quarto-figure img {
+  border: 1px solid #e3e3e3;
+  border-radius: 4px;
+}
+
+.figure-caption,
+figcaption {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.keynum {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.keynum div {
+  background: #f2f8f8;
+  border-left: 4px solid #1f6f73;
+  padding: 0.6rem 0.8rem;
+  border-radius: 3px;
+}
+
+.keynum b {
+  display: block;
+  font-size: 1.5rem;
+  color: #1f6f73;
+}
+
+.keynum span {
+  font-size: 0.8rem;
+  color: #444;
+}
+
+.abstract {
+  background: #fafafa;
+  border: 1px solid #e6e6e6;
+  padding: 1rem 1.25rem;
+  border-radius: 4px;
+}
+
+table {
+  font-size: 0.9rem;
+}
+
+.ai-note {
+  font-size: 0.85rem;
+  color: #555;
+}
